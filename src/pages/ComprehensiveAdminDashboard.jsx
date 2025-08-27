@@ -6,7 +6,9 @@ import {
   FaEye, FaEdit, FaTrash, FaPlus, FaDownload, FaUpload,
   FaSearch, FaFilter, FaBell, FaUserTie, FaGraduationCap,
   FaBook, FaNewspaper, FaPhone, FaWhatsapp, FaGlobe,
-  FaTags, FaImage, FaVideo, FaDatabase, FaLock, FaRocket
+  FaTags, FaImage, FaVideo, FaDatabase, FaLock, FaRocket,
+  FaArrowUp, FaArrowDown, FaTimes, FaCheckCircle, FaCreditCard,
+  FaHandshake, FaExclamationTriangle, FaStar, FaHeart
 } from 'react-icons/fa';
 
 const ComprehensiveAdminDashboard = () => {
@@ -19,7 +21,11 @@ const ComprehensiveAdminDashboard = () => {
     totalCourses: 24,
     totalPosts: 156,
     pendingConsultations: 12,
-    completedConsultations: 89
+    completedConsultations: 89,
+    affiliates: 24,
+    commissions: 3450,
+    conversionRate: 4.2,
+    avgOrderValue: 185
   });
 
   const adminSections = [

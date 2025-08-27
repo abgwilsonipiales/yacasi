@@ -1,12 +1,71 @@
 import React, { useState } from 'react';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
-import { FaGavel, FaBalanceScale, FaCar, FaBuilding, FaShip, FaUserTie, FaMoneyBillWave, FaShoppingCart, FaCalendarAlt, FaPhone, FaWhatsapp, FaEnvelope, FaCheckCircle, FaStar, FaAward, FaClock, FaUsers } from 'react-icons/fa';
+import { 
+  FaGavel, FaBalanceScale, FaCar, FaBuilding, FaShip, FaUserTie, 
+  FaMoneyBillWave, FaShoppingCart, FaCalendarAlt, FaPhone, FaWhatsapp, 
+  FaEnvelope, FaCheckCircle, FaStar, FaAward, FaClock, FaUsers,
+  FaTimes, FaArrowRight, FaMapMarkerAlt, FaVideo, FaComments
+} from 'react-icons/fa';
 
 const ProfessionalServices = () => {
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [cart, setCart] = useState([]);
+  const [showBookingModal, setShowBookingModal] = useState(false);
+  const [selectedService, setSelectedService] = useState(null);
+  const [bookingStep, setBookingStep] = useState(1);
+  const [bookingData, setBookingData] = useState({
+    consultationType: 'virtual',
+    date: '',
+    time: '',
+    clientInfo: {
+      name: '',
+      email: '',
+      phone: '',
+      description: ''
+    }
+  });
+
+  const openBookingModal = (service) => {
+    setSelectedService(service);
+    setShowBookingModal(true);
+    setBookingStep(1);
+  };
+
+  const closeBookingModal = () => {
+    setShowBookingModal(false);
+    setSelectedService(null);
+    setBookingStep(1);
+    setBookingData({
+      consultationType: 'virtual',
+      date: '',
+      time: '',
+      clientInfo: {
+        name: '',
+        email: '',
+        phone: '',
+        description: ''
+      }
+    });
+  };
+
+  const handleBookingSubmit = () => {
+    // Save booking to localStorage
+    const bookings = JSON.parse(localStorage.getItem('legal_bookings') || '[]');
+    const newBooking = {
+      id: Date.now(),
+      service: selectedService.title,
+      ...bookingData,
+      status: 'pending',
+      createdAt: new Date().toISOString()
+    };
+    bookings.push(newBooking);
+    localStorage.setItem('legal_bookings', JSON.stringify(bookings));
+    
+    closeBookingModal();
+    alert('¡Consulta agendada exitosamente! Te contactaremos pronto.');
+  };
 
   const services = [
     {
@@ -338,12 +397,13 @@ const ProfessionalServices = () => {
                       >
                         Ver Detalles
                       </Link>
-                      <Link
-                        to="/contact"
-                        className="text-center bg-green-600 hover:bg-green-700 text-white font-medium py-2 px-4 rounded-lg transition-colors duration-200"
+                      <button
+                        onClick={() => openBookingModal(service)}
+                        className="text-center bg-green-600 hover:bg-green-700 text-white font-medium py-2 px-4 rounded-lg transition-colors duration-200 flex items-center justify-center gap-2"
                       >
-                        Consultar
-                      </Link>
+                        <FaCalendarAlt />
+                        Agendar Consulta
+                      </button>
                     </div>
                   </div>
                 </div>
@@ -470,6 +530,227 @@ const ProfessionalServices = () => {
           </motion.div>
         </div>
       </section>
+
+      {/* Booking Modal */}
+      <AnimatePresence>
+        {showBookingModal && (
+          <>
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50"
+              onClick={closeBookingModal}
+            />
+            
+            <motion.div
+              initial={{ opacity: 0, scale: 0.9, y: 20 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.9, y: 20 }}
+              className="fixed inset-0 z-50 flex items-center justify-center p-4"
+            >
+              <div className="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+                {/* Modal Header */}
+                <div className="flex items-center justify-between p-6 border-b border-gray-200">
+                  <div>
+                    <h2 className="text-2xl font-bold text-gray-900">
+                      Agendar Consulta
+                    </h2>
+                    <p className="text-gray-600 mt-1">
+                      {selectedService?.title}
+                    </p>
+                  </div>
+                  <button
+                    onClick={closeBookingModal}
+                    className="p-2 hover:bg-gray-100 rounded-full transition-colors"
+                  >
+                    <FaTimes className="h-5 w-5 text-gray-500" />
+                  </button>
+                </div>
+
+                {/* Modal Content */}
+                <div className="p-6">
+                  {bookingStep === 1 && (
+                    <div className="space-y-6">
+                      <div>
+                        <h3 className="text-lg font-semibold mb-4">Tipo de Consulta</h3>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                          <button
+                            onClick={() => setBookingData({...bookingData, consultationType: 'virtual'})}
+                            className={`p-4 border-2 rounded-lg transition-all ${
+                              bookingData.consultationType === 'virtual'
+                                ? 'border-blue-500 bg-blue-50'
+                                : 'border-gray-200 hover:border-gray-300'
+                            }`}
+                          >
+                            <FaVideo className="h-8 w-8 mx-auto mb-2 text-blue-600" />
+                            <h4 className="font-semibold">Consulta Virtual</h4>
+                            <p className="text-sm text-gray-600 mt-1">
+                              Videollamada por Zoom/Meet
+                            </p>
+                          </button>
+                          
+                          <button
+                            onClick={() => setBookingData({...bookingData, consultationType: 'presencial'})}
+                            className={`p-4 border-2 rounded-lg transition-all ${
+                              bookingData.consultationType === 'presencial'
+                                ? 'border-blue-500 bg-blue-50'
+                                : 'border-gray-200 hover:border-gray-300'
+                            }`}
+                          >
+                            <FaMapMarkerAlt className="h-8 w-8 mx-auto mb-2 text-green-600" />
+                            <h4 className="font-semibold">Consulta Presencial</h4>
+                            <p className="text-sm text-gray-600 mt-1">
+                              En nuestras oficinas
+                            </p>
+                          </button>
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                          <label className="block text-sm font-medium text-gray-700 mb-2">
+                            Fecha Preferida
+                          </label>
+                          <input
+                            type="date"
+                            value={bookingData.date}
+                            onChange={(e) => setBookingData({...bookingData, date: e.target.value})}
+                            min={new Date().toISOString().split('T')[0]}
+                            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                          />
+                        </div>
+                        
+                        <div>
+                          <label className="block text-sm font-medium text-gray-700 mb-2">
+                            Hora Preferida
+                          </label>
+                          <select
+                            value={bookingData.time}
+                            onChange={(e) => setBookingData({...bookingData, time: e.target.value})}
+                            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                          >
+                            <option value="">Seleccionar hora</option>
+                            <option value="09:00">09:00 AM</option>
+                            <option value="10:00">10:00 AM</option>
+                            <option value="11:00">11:00 AM</option>
+                            <option value="14:00">02:00 PM</option>
+                            <option value="15:00">03:00 PM</option>
+                            <option value="16:00">04:00 PM</option>
+                            <option value="17:00">05:00 PM</option>
+                          </select>
+                        </div>
+                      </div>
+
+                      <div className="flex justify-end">
+                        <button
+                          onClick={() => setBookingStep(2)}
+                          disabled={!bookingData.date || !bookingData.time}
+                          className="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+                        >
+                          Siguiente
+                          <FaArrowRight />
+                        </button>
+                      </div>
+                    </div>
+                  )}
+
+                  {bookingStep === 2 && (
+                    <div className="space-y-6">
+                      <h3 className="text-lg font-semibold mb-4">Información Personal</h3>
+                      
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                          <label className="block text-sm font-medium text-gray-700 mb-2">
+                            Nombre Completo *
+                          </label>
+                          <input
+                            type="text"
+                            value={bookingData.clientInfo.name}
+                            onChange={(e) => setBookingData({
+                              ...bookingData,
+                              clientInfo: {...bookingData.clientInfo, name: e.target.value}
+                            })}
+                            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                            placeholder="Ingrese su nombre completo"
+                          />
+                        </div>
+                        
+                        <div>
+                          <label className="block text-sm font-medium text-gray-700 mb-2">
+                            Email *
+                          </label>
+                          <input
+                            type="email"
+                            value={bookingData.clientInfo.email}
+                            onChange={(e) => setBookingData({
+                              ...bookingData,
+                              clientInfo: {...bookingData.clientInfo, email: e.target.value}
+                            })}
+                            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                            placeholder="correo@ejemplo.com"
+                          />
+                        </div>
+                      </div>
+
+                      <div>
+                        <label className="block text-sm font-medium text-gray-700 mb-2">
+                          Teléfono *
+                        </label>
+                        <input
+                          type="tel"
+                          value={bookingData.clientInfo.phone}
+                          onChange={(e) => setBookingData({
+                            ...bookingData,
+                            clientInfo: {...bookingData.clientInfo, phone: e.target.value}
+                          })}
+                          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                          placeholder="+593 99 999 9999"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-sm font-medium text-gray-700 mb-2">
+                          Descripción del Caso
+                        </label>
+                        <textarea
+                          value={bookingData.clientInfo.description}
+                          onChange={(e) => setBookingData({
+                            ...bookingData,
+                            clientInfo: {...bookingData.clientInfo, description: e.target.value}
+                          })}
+                          rows={4}
+                          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                          placeholder="Describa brevemente su situación legal..."
+                        />
+                      </div>
+
+                      <div className="flex justify-between">
+                        <button
+                          onClick={() => setBookingStep(1)}
+                          className="bg-gray-200 text-gray-700 px-6 py-2 rounded-lg hover:bg-gray-300 transition-colors"
+                        >
+                          Anterior
+                        </button>
+                        
+                        <button
+                          onClick={handleBookingSubmit}
+                          disabled={!bookingData.clientInfo.name || !bookingData.clientInfo.email || !bookingData.clientInfo.phone}
+                          className="bg-green-600 text-white px-6 py-2 rounded-lg hover:bg-green-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+                        >
+                          <FaCheckCircle />
+                          Confirmar Cita
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </motion.div>
+          </>
+        )}
+      </AnimatePresence>
+
     </div>
   );
 };

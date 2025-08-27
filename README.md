@@ -6,18 +6,23 @@ Sistema completo de gestión legal profesional desarrollado con React, Vite y te
 
 ## ✨ Características Principales
 
-### 🎯 Funcionalidades Core
-- **Gestión de Casos Legales**: Sistema completo para seguimiento de casos penales, civiles, tránsito, etc.
-- **Gestión de Clientes**: Base de datos de clientes con historial completo
-- **Servicios Legales**: Catálogo de servicios con precios y descripciones
-- **E-commerce Integrado**: Tienda de productos digitales y físicos
-- **Sistema de Cursos**: Plataforma de aprendizaje con ebooks y masterclasses
-- **Blog Profesional**: Sistema de gestión de contenido legal
-- **Panel Administrativo**: Dashboard completo para administradores
+### Core Systems
+- **🔐 Authentication & Authorization**: JWT-based auth with role management (Admin, Client, Affiliate)
+- **👥 User Management**: Complete user profiles, preferences, and activity tracking
+- **💼 Admin Dashboard**: Real-time analytics, system monitoring, and management tools
+- **📊 Client Dashboard**: Personalized interface with orders, courses, appointments
+- **🛒 E-commerce**: Full shopping cart, checkout, payment processing (Stripe/PayPal)
+- **📦 Product Management**: Physical and digital products with inventory tracking
+- **📝 Blog & CMS**: Rich content editor, categories, tags, and SEO optimization
+- **📧 Newsletter System**: Campaign management, subscriber lists, email templates
+- **🤝 Affiliate System**: Referral tracking, commission management, marketing materials
+- **🎨 AI Web Builder**: Generate websites with AI-powered design suggestions
+- **💳 Payment Processing**: Multiple gateways, coupons, invoicing
+- **📅 Appointment Booking**: Calendar integration, availability management
+- **📚 Course Management**: Online learning platform with progress tracking
+- **🔔 Notifications**: Real-time alerts, email notifications, in-app messages
 
-### 🛠️ Tecnologías Utilizadas
-- **Frontend**: React 18, TypeScript, Vite
-- **UI/UX**: Tailwind CSS, Headless UI, Heroicons
+## 🛠️ Tech Stack
 - **Estado**: React Context, React Query
 - **Rutas**: React Router DOM
 - **Base de Datos**: Supabase (PostgreSQL)

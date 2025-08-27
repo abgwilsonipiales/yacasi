@@ -4,12 +4,9 @@ const cors = require('cors');
 const jwt = require('jsonwebtoken');
 const bcrypt = require('bcryptjs');
 const multer = require('multer');
-const { Client } = require('@modelcontextprotocol/sdk');
-const { StdioServerTransport } = require('@modelcontextprotocol/sdk/server/stdio');
-const { GoogleGenerativeAI } = require('@google/generative-ai');
-const axios = require('axios');
-const fs = require('fs');
 const path = require('path');
+const fs = require('fs');
+const fsPromises = require('fs').promises;
 
 const app = express();
 const PORT = process.env.PORT || 8787;
@@ -19,9 +16,9 @@ const JWT_SECRET = process.env.JWT_SECRET || 'abogado-wilson-secret-key-2024';
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY || 'AIzaSyBvZQQJ8QQJ8QQJ8QQJ8QQJ8QQJ8QQJ8QQ';
 const WHATSAPP_TOKEN = process.env.WHATSAPP_TOKEN || 'your-whatsapp-token';
 
-// Initialize AI
-const genAI = new GoogleGenerativeAI(GEMINI_API_KEY);
-const model = genAI.getGenerativeModel({ model: "gemini-pro" });
+// Initialize AI - disabled for now
+// const genAI = new GoogleGenerativeAI(GEMINI_API_KEY);
+// const model = genAI.getGenerativeModel({ model: "gemini-pro" });
 
 // Middleware
 app.use(cors({

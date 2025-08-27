@@ -46,6 +46,7 @@ import JudicialSearch from './components/JudicialSearch/JudicialSearch';
 import ShoppingCart from './components/Cart/ShoppingCart';
 import BookingCalendar from './components/Calendar/BookingCalendar';
 import CheckoutSystem from './components/Payment/CheckoutSystem';
+import CheckoutPage from './components/CheckoutPage';
 import LoadingPage from './components/LoadingPage';
 
 // Auth & Context
@@ -144,6 +145,7 @@ function App() {
                     <Route path="/consulta-procesos" element={<JudicialSearch />} />
                     <Route path="/suscripciones" element={<SubscriptionPlans />} />
                     <Route path="/agendar" element={<BookingCalendar />} />
+                    <Route path="/checkout" element={<CheckoutPage />} />
                     
                     {/* Admin Tools */}
                     <Route path="/admin/website-builder" element={<SimpleWebsiteBuilder />} />
@@ -151,7 +153,6 @@ function App() {
                     
                     {/* Payment and Cart */}
                     <Route path="/cart" element={<ShoppingCart />} />
-                    <Route path="/checkout" element={<CheckoutSystem />} />
                     <Route path="*" element={<NotFound />} />
                   </Routes>
                 </main>

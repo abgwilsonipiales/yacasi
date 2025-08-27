@@ -2,7 +2,13 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { motion, AnimatePresence } from 'framer-motion';
-import { FaPlay, FaPause, FaVolumeUp, FaVolumeMute, FaExpand, FaCheck, FaLock, FaClock, FaUser, FaStar, FaGraduationCap, FaFilter, FaSearch, FaShoppingCart } from 'react-icons/fa';
+import { 
+  FaPlay, FaPause, FaVolumeUp, FaVolumeMute, FaExpand, FaCheck, FaLock, 
+  FaClock, FaUser, FaStar, FaGraduationCap, FaFilter, FaSearch, FaShoppingCart,
+  FaBookOpen, FaCertificate, FaDownload, FaShare, FaHeart, FaTimes,
+  FaChevronRight, FaChevronLeft, FaPlayCircle, FaStopCircle
+} from 'react-icons/fa';
+import VideoPlayer from '../components/VideoPlayer';
 
 const Courses = () => {
   const [selectedCourse, setSelectedCourse] = useState(null);
@@ -12,6 +18,72 @@ const Courses = () => {
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [searchTerm, setSearchTerm] = useState('');
   const [sortBy, setSortBy] = useState('name');
+  const [purchasedCourses, setPurchasedCourses] = useState([]);
+  const [wishlist, setWishlist] = useState([]);
+  const [showVideoPlayer, setShowVideoPlayer] = useState(false);
+  const [currentVideo, setCurrentVideo] = useState(null);
+
+  // Load user data from localStorage
+  useEffect(() => {
+    const savedProgress = localStorage.getItem('course_progress');
+    if (savedProgress) {
+      setUserProgress(JSON.parse(savedProgress));
+    }
+    
+    const savedPurchases = localStorage.getItem('purchased_courses');
+    if (savedPurchases) {
+      setPurchasedCourses(JSON.parse(savedPurchases));
+    }
+    
+    const savedWishlist = localStorage.getItem('course_wishlist');
+    if (savedWishlist) {
+      setWishlist(JSON.parse(savedWishlist));
+    }
+  }, []);
+
+  // Save progress to localStorage
+  useEffect(() => {
+    localStorage.setItem('course_progress', JSON.stringify(userProgress));
+  }, [userProgress]);
+
+  useEffect(() => {
+    localStorage.setItem('course_wishlist', JSON.stringify(wishlist));
+  }, [wishlist]);
+
+  const toggleWishlist = (courseId) => {
+    setWishlist(prev => 
+      prev.includes(courseId) 
+        ? prev.filter(id => id !== courseId)
+        : [...prev, courseId]
+    );
+  };
+
+  const markLessonComplete = (courseId, lessonId) => {
+    setUserProgress(prev => ({
+      ...prev,
+      [courseId]: {
+        ...prev[courseId],
+        completedLessons: [...(prev[courseId]?.completedLessons || []), lessonId]
+      }
+    }));
+  };
+
+  const getCourseProgress = (courseId) => {
+    const progress = userProgress[courseId];
+    if (!progress) return 0;
+    const course = courses.find(c => c.id === courseId);
+    if (!course) return 0;
+    return Math.round((progress.completedLessons?.length || 0) / course.totalLessons * 100);
+  };
+
+  const isCoursePurchased = (courseId) => {
+    return purchasedCourses.includes(courseId);
+  };
+
+  const purchaseCourse = (courseId) => {
+    setPurchasedCourses(prev => [...prev, courseId]);
+    localStorage.setItem('purchased_courses', JSON.stringify([...purchasedCourses, courseId]));
+  };
 
   const categories = [
     { id: 'all', name: 'Todos los Cursos' },
@@ -34,7 +106,7 @@ const Courses = () => {
       originalPrice: 199.99,
       rating: 4.8,
       students: 245,
-      image: '/images/courses/penal.jpg',
+      image: 'https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=400&h=300&fit=crop',
       category: 'penal',
       level: 'Básico',
       featured: true,
@@ -76,7 +148,7 @@ const Courses = () => {
       originalPrice: 249.99,
       rating: 4.9,
       students: 189,
-      image: '/images/courses/civil.jpg',
+      image: 'https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=400&h=300&fit=crop',
       category: 'civil',
       level: 'Avanzado',
       bestseller: true,
@@ -110,7 +182,7 @@ const Courses = () => {
       originalPrice: 129.99,
       rating: 4.7,
       students: 356,
-      image: '/images/courses/transito.jpg',
+      image: 'https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=400&h=300&fit=crop',
       category: 'transito',
       level: 'Intermedio',
       popular: true,
@@ -144,7 +216,7 @@ const Courses = () => {
       originalPrice: 229.99,
       rating: 4.8,
       students: 123,
-      image: '/images/courses/comercial.jpg',
+      image: 'https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=400&h=300&fit=crop',
       category: 'comercial',
       level: 'Intermedio',
       lessons: [
@@ -169,7 +241,7 @@ const Courses = () => {
       originalPrice: 169.99,
       rating: 4.6,
       students: 198,
-      image: '/images/courses/laboral.jpg',
+      image: 'https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=400&h=300&fit=crop',
       category: 'laboral',
       level: 'Básico',
       lessons: [
@@ -293,14 +365,6 @@ const Courses = () => {
     }));
   };
 
-  const getCourseProgress = (course) => {
-    if (!course.lessons) return 0;
-    const totalLessons = course.lessons.length;
-    const completedLessons = course.lessons.filter(lesson => 
-      userProgress[lesson.id] === 100
-    ).length;
-    return Math.round((completedLessons / totalLessons) * 100);
-  };
 
   const fadeIn = {
     hidden: { opacity: 0, y: 20 },
@@ -399,20 +463,41 @@ const Courses = () => {
       </Helmet>
 
       {/* Hero Section */}
-      <section className="bg-gradient-to-r from-blue-900 to-purple-900 text-white py-16">
+      <section className="bg-gradient-to-br from-blue-900 via-blue-800 to-indigo-900 text-white py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <motion.div
             className="text-center"
-            initial="hidden"
-            animate="visible"
-            variants={fadeIn}
-            transition={{ duration: 0.5 }}
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6 }}
           >
-            <FaGraduationCap className="text-6xl mx-auto mb-4" />
-            <h1 className="text-4xl md:text-5xl font-bold mb-4">Cursos de Derecho</h1>
-            <p className="text-xl text-blue-100 mb-8">
-              Aprende derecho de la mano de expertos profesionales con casos prácticos y jurisprudencia actualizada
+            <FaGraduationCap className="text-6xl mx-auto mb-4 text-blue-300" />
+            <h1 className="text-4xl md:text-5xl font-bold mb-4">
+              Cursos de Derecho Profesional
+            </h1>
+            <p className="text-xl text-blue-100 mb-8 max-w-3xl mx-auto">
+              Aprende derecho de la mano de expertos profesionales con casos prácticos, jurisprudencia actualizada y certificación oficial
             </p>
+            
+            {/* Stats */}
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-6 max-w-2xl mx-auto mb-8">
+              <div className="text-center">
+                <div className="text-2xl font-bold">{courses.length}+</div>
+                <div className="text-blue-200 text-sm">Cursos</div>
+              </div>
+              <div className="text-center">
+                <div className="text-2xl font-bold">2500+</div>
+                <div className="text-blue-200 text-sm">Estudiantes</div>
+              </div>
+              <div className="text-center">
+                <div className="text-2xl font-bold">4.9</div>
+                <div className="text-blue-200 text-sm">Rating</div>
+              </div>
+              <div className="text-center">
+                <div className="text-2xl font-bold">95%</div>
+                <div className="text-blue-200 text-sm">Aprobación</div>
+              </div>
+            </div>
             
             <div className="max-w-md mx-auto relative">
               <FaSearch className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
@@ -475,6 +560,21 @@ const Courses = () => {
                   <option value="students">Más Estudiantes</option>
                 </select>
               </div>
+
+              {/* Progress Summary */}
+              <div className="mt-6 p-4 bg-blue-50 rounded-lg">
+                <h4 className="font-semibold text-blue-900 mb-2">Mi Progreso</h4>
+                <div className="space-y-2 text-sm">
+                  <div className="flex justify-between">
+                    <span>Cursos Comprados:</span>
+                    <span className="font-medium">{purchasedCourses.length}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span>Lista de Deseos:</span>
+                    <span className="font-medium">{wishlist.length}</span>
+                  </div>
+                </div>
+              </div>
             </motion.div>
           </div>
 
@@ -529,7 +629,20 @@ const Courses = () => {
                           )}
                         </div>
 
-                        <div className="absolute top-2 right-2 bg-blue-600 text-white px-3 py-1 rounded-full text-sm font-medium">
+                        <div className="absolute top-2 right-2">
+                          <button
+                            onClick={() => toggleWishlist(course.id)}
+                            className={`p-2 rounded-full transition-colors ${
+                              wishlist.includes(course.id)
+                                ? 'bg-red-500 text-white'
+                                : 'bg-white/80 text-gray-600 hover:bg-white'
+                            }`}
+                          >
+                            <FaHeart className="h-4 w-4" />
+                          </button>
+                        </div>
+
+                        <div className="absolute bottom-2 right-2 bg-blue-600 text-white px-3 py-1 rounded-full text-sm font-medium">
                           ${course.price}
                         </div>
 
@@ -556,64 +669,74 @@ const Courses = () => {
                           </div>
                           <div className="flex items-center">
                             <FaUser className="mr-1" />
-                            {course.totalLessons} lecciones
+                            {course.students} estudiantes
                           </div>
                           <div className="flex items-center">
-                            <FaStar className="mr-1 text-yellow-400" />
-                            {course.rating}
+                            <FaBookOpen className="mr-1" />
+                            {course.totalLessons} lecciones
                           </div>
                         </div>
 
-                        <div className="flex items-center justify-between mb-4">
-                          <div>
-                            <div className="flex items-center space-x-2">
-                              <span className="text-2xl font-bold text-blue-600">
-                                ${course.price}
-                              </span>
-                              {course.originalPrice > course.price && (
-                                <span className="text-sm text-gray-500 line-through">
-                                  ${course.originalPrice}
-                                </span>
-                              )}
-                            </div>
-                            <span className="text-sm text-gray-600">
-                              {course.students} estudiantes
-                            </span>
-                          </div>
-                        </div>
-
-                        {progress > 0 && (
+                        {getCourseProgress(course.id) > 0 && (
                           <div className="mb-4">
-                            <div className="flex justify-between text-sm text-gray-600 mb-1">
+                            <div className="flex justify-between text-sm mb-1">
                               <span>Progreso</span>
-                              <span>{progress}%</span>
+                              <span>{getCourseProgress(course.id)}%</span>
                             </div>
                             <div className="w-full bg-gray-200 rounded-full h-2">
-                              <div
+                              <div 
                                 className="bg-blue-600 h-2 rounded-full transition-all duration-300"
-                                style={{ width: `${progress}%` }}
+                                style={{ width: `${getCourseProgress(course.id)}%` }}
                               ></div>
                             </div>
                           </div>
                         )}
 
-                        <div className="flex space-x-2">
-                          <motion.button
-                            whileHover={{ scale: 1.05 }}
-                            whileTap={{ scale: 0.95 }}
+                        <div className="flex items-center justify-between mb-4">
+                          <div className="flex items-center space-x-2">
+                            <span className="text-2xl font-bold text-blue-600">${course.price}</span>
+                            {course.originalPrice > course.price && (
+                              <span className="text-sm text-gray-500 line-through">${course.originalPrice}</span>
+                            )}
+                          </div>
+                          
+                          <div className="flex items-center gap-2">
+                            {isCoursePurchased(course.id) ? (
+                              <span className="flex items-center gap-1 text-green-600 text-sm font-medium">
+                                <FaCheck />
+                                Comprado
+                              </span>
+                            ) : (
+                              <button
+                                onClick={() => purchaseCourse(course.id)}
+                                className="bg-green-600 hover:bg-green-700 text-white px-3 py-1 rounded text-sm font-medium transition-colors"
+                              >
+                                <FaShoppingCart className="inline mr-1" />
+                                Comprar
+                              </button>
+                            )}
+                          </div>
+                        </div>
+
+                        <div className="flex gap-2">
+                          <button
                             onClick={() => setSelectedCourse(course)}
-                            className="flex-1 bg-blue-600 text-white py-2 px-4 rounded-lg hover:bg-blue-700 transition-colors duration-200"
+                            className="flex-1 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-medium transition-colors duration-200 flex items-center justify-center gap-2"
                           >
-                            {progress > 0 ? 'Continuar' : 'Comenzar'}
-                          </motion.button>
-                          <motion.button
-                            whileHover={{ scale: 1.05 }}
-                            whileTap={{ scale: 0.95 }}
-                            className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors duration-200"
-                            title="Agregar al carrito"
+                            <FaPlayCircle />
+                            {isCoursePurchased(course.id) ? 'Continuar' : 'Ver Detalles'}
+                          </button>
+                          
+                          <button
+                            onClick={() => toggleWishlist(course.id)}
+                            className={`px-3 py-2 rounded-lg transition-colors ${
+                              wishlist.includes(course.id)
+                                ? 'bg-red-100 text-red-600 hover:bg-red-200'
+                                : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                            }`}
                           >
-                            <FaShoppingCart />
-                          </motion.button>
+                            <FaHeart />
+                          </button>
                         </div>
                       </div>
                     </motion.div>

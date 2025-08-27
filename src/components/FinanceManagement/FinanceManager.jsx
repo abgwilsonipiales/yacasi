@@ -1,9 +1,9 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
-  FaDollarSign, FaChartLine, FaFileInvoiceDollar, FaCreditCard, 
-  FaWallet, FaReceipt, FaDownload, FaCalendarAlt, FaFilter,
-  FaTrendingUp, FaTrendingDown, FaEye, FaPlus, FaEdit,
-  FaPiggyBank, FaExchangeAlt, FaPercentage, FaArrowUp, FaArrowDown
+  FaDollarSign, FaChartLine, FaFileInvoice, FaCalendarAlt, 
+  FaDownload, FaFilter, FaPlus, FaEdit, FaTrash, FaArrowUp, 
+  FaArrowDown, FaReceipt, FaCreditCard, FaMoneyBillWave, FaExchangeAlt, 
+  FaPercentage, FaPiggyBank, FaWallet, FaEye
 } from 'react-icons/fa';
 
 const FinanceManager = () => {
@@ -78,7 +78,7 @@ const FinanceManager = () => {
   const tabs = [
     { id: 'overview', name: 'Resumen', icon: <FaChartLine /> },
     { id: 'transactions', name: 'Transacciones', icon: <FaExchangeAlt /> },
-    { id: 'invoices', name: 'Facturas', icon: <FaFileInvoiceDollar /> },
+    { id: 'invoices', name: 'Facturas', icon: <FaFileInvoice /> },
     { id: 'reports', name: 'Reportes', icon: <FaReceipt /> }
   ];
 
@@ -148,7 +148,7 @@ const FinanceManager = () => {
                 <span className="text-sm text-orange-600">3 facturas</span>
               </div>
             </div>
-            <FaFileInvoiceDollar className="text-4xl text-orange-600 opacity-80" />
+            <FaFileInvoice className="text-4xl text-orange-600 opacity-80" />
           </div>
         </GlassCard>
       </div>
@@ -162,7 +162,7 @@ const FinanceManager = () => {
           </h3>
           <div className="h-64 bg-gradient-to-r from-blue-100/30 to-green-100/30 rounded-lg flex items-center justify-center">
             <div className="text-center">
-              <FaTrendingUp className="text-4xl text-blue-600 mb-2 mx-auto" />
+              <FaArrowUp className="text-4xl text-blue-600 mb-2 mx-auto" />
               <p className="text-gray-600">Gráfico de Ingresos</p>
             </div>
           </div>
@@ -369,8 +369,8 @@ const FinanceManager = () => {
           { name: 'Reporte Mensual', description: 'Ingresos y gastos del mes', icon: <FaCalendarAlt />, color: 'blue' },
           { name: 'Estado de Resultados', description: 'P&L del período', icon: <FaChartLine />, color: 'green' },
           { name: 'Flujo de Caja', description: 'Movimientos de efectivo', icon: <FaWallet />, color: 'purple' },
-          { name: 'Facturas Pendientes', description: 'Por cobrar y pagar', icon: <FaFileInvoiceDollar />, color: 'orange' },
-          { name: 'Análisis de Clientes', description: 'Top clientes por ingresos', icon: <FaTrendingUp />, color: 'indigo' },
+          { name: 'Facturas Pendientes', description: 'Por cobrar y pagar', icon: <FaFileInvoice />, color: 'orange' },
+          { name: 'Análisis de Clientes', description: 'Top clientes por ingresos', icon: <FaArrowUp />, color: 'indigo' },
           { name: 'Gastos por Categoría', description: 'Desglose de gastos', icon: <FaReceipt />, color: 'red' }
         ].map((report, index) => (
           <GlassCard key={index} hover className="p-6">

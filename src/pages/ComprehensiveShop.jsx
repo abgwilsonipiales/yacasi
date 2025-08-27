@@ -6,7 +6,8 @@ import {
   FaBook, FaGraduationCap, FaVideo, FaHeadphones, FaAward, FaRocket,
   FaShoppingCart, FaHeart, FaStar, FaFilter, FaSearch, FaSort,
   FaPlay, FaDownload, FaCertificate, FaUsers, FaClock, FaTag,
-  FaCheckCircle, FaEye, FaShare, FaBookmark, FaGift
+  FaCheckCircle, FaEye, FaShare, FaBookmark, FaGift, FaTimes,
+  FaPlus, FaMinus, FaArrowRight, FaCreditCard, FaPercent
 } from 'react-icons/fa';
 
 const ComprehensiveShop = () => {
@@ -17,6 +18,70 @@ const ComprehensiveShop = () => {
   const [cart, setCart] = useState([]);
   const [wishlist, setWishlist] = useState([]);
   const [showFilters, setShowFilters] = useState(false);
+  const [showCart, setShowCart] = useState(false);
+  const [selectedProduct, setSelectedProduct] = useState(null);
+
+  // Load cart from localStorage
+  useEffect(() => {
+    const savedCart = localStorage.getItem('legal_shop_cart');
+    if (savedCart) {
+      setCart(JSON.parse(savedCart));
+    }
+    const savedWishlist = localStorage.getItem('legal_shop_wishlist');
+    if (savedWishlist) {
+      setWishlist(JSON.parse(savedWishlist));
+    }
+  }, []);
+
+  // Save cart to localStorage
+  useEffect(() => {
+    localStorage.setItem('legal_shop_cart', JSON.stringify(cart));
+  }, [cart]);
+
+  useEffect(() => {
+    localStorage.setItem('legal_shop_wishlist', JSON.stringify(wishlist));
+  }, [wishlist]);
+
+  const addToCart = (product) => {
+    const existingItem = cart.find(item => item.id === product.id);
+    if (existingItem) {
+      setCart(cart.map(item => 
+        item.id === product.id 
+          ? { ...item, quantity: item.quantity + 1 }
+          : item
+      ));
+    } else {
+      setCart([...cart, { ...product, quantity: 1 }]);
+    }
+  };
+
+  const removeFromCart = (productId) => {
+    setCart(cart.filter(item => item.id !== productId));
+  };
+
+  const updateQuantity = (productId, newQuantity) => {
+    if (newQuantity === 0) {
+      removeFromCart(productId);
+    } else {
+      setCart(cart.map(item => 
+        item.id === productId 
+          ? { ...item, quantity: newQuantity }
+          : item
+      ));
+    }
+  };
+
+  const toggleWishlist = (product) => {
+    const isInWishlist = wishlist.some(item => item.id === product.id);
+    if (isInWishlist) {
+      setWishlist(wishlist.filter(item => item.id !== product.id));
+    } else {
+      setWishlist([...wishlist, product]);
+    }
+  };
+
+  const cartTotal = cart.reduce((total, item) => total + (item.price * item.quantity), 0);
+  const cartItemsCount = cart.reduce((total, item) => total + item.quantity, 0);
 
   const categories = [
     { id: 'all', name: 'Todo', icon: <FaShoppingCart />, count: 24 },
@@ -38,7 +103,7 @@ const ComprehensiveShop = () => {
       originalPrice: 39.99,
       rating: 4.8,
       reviews: 156,
-      image: '/api/placeholder/300/400',
+      image: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=300&h=400&fit=crop',
       author: 'Abg. Wilson Ipiales',
       pages: 280,
       format: 'PDF + EPUB',
@@ -56,7 +121,7 @@ const ComprehensiveShop = () => {
       originalPrice: 34.99,
       rating: 4.7,
       reviews: 89,
-      image: '/api/placeholder/300/400',
+      image: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=300&h=400&fit=crop',
       author: 'Abg. Wilson Ipiales',
       pages: 220,
       format: 'PDF',
@@ -74,7 +139,7 @@ const ComprehensiveShop = () => {
       originalPrice: 199.99,
       rating: 4.9,
       reviews: 234,
-      image: '/api/placeholder/300/400',
+      image: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=300&h=400&fit=crop',
       instructor: 'Abg. Wilson Ipiales',
       lessons: 45,
       duration: '20 horas',
@@ -93,7 +158,7 @@ const ComprehensiveShop = () => {
       originalPrice: 129.99,
       rating: 4.6,
       reviews: 78,
-      image: '/api/placeholder/300/400',
+      image: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=300&h=400&fit=crop',
       instructor: 'Abg. Wilson Ipiales',
       lessons: 30,
       duration: '15 horas',
@@ -112,7 +177,7 @@ const ComprehensiveShop = () => {
       originalPrice: 99.99,
       rating: 4.9,
       reviews: 145,
-      image: '/api/placeholder/300/400',
+      image: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=300&h=400&fit=crop',
       instructor: 'Abg. Wilson Ipiales',
       duration: '4 horas',
       sessions: 8,
@@ -129,7 +194,7 @@ const ComprehensiveShop = () => {
       price: 19.99,
       rating: 4.5,
       reviews: 67,
-      image: '/api/placeholder/300/400',
+      image: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=300&h=400&fit=crop',
       episodes: 24,
       duration: '12 horas',
       description: 'Análisis semanal de casos legales y actualidad jurídica.',
@@ -145,7 +210,7 @@ const ComprehensiveShop = () => {
       originalPrice: 499.99,
       rating: 4.8,
       reviews: 89,
-      image: '/api/placeholder/300/400',
+      image: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=300&h=400&fit=crop',
       description: 'Acceso completo a todo el contenido premium por un año.',
       features: [
         'Acceso a todos los cursos',
@@ -178,34 +243,7 @@ const ComprehensiveShop = () => {
     }
   });
 
-  const addToCart = (product) => {
-    const existingItem = cart.find(item => item.id === product.id);
-    if (existingItem) {
-      setCart(cart.map(item => 
-        item.id === product.id 
-          ? { ...item, quantity: item.quantity + 1 }
-          : item
-      ));
-    } else {
-      setCart([...cart, { ...product, quantity: 1 }]);
-    }
-    localStorage.setItem('cart', JSON.stringify(cart));
-  };
 
-  const toggleWishlist = (productId) => {
-    const newWishlist = wishlist.includes(productId)
-      ? wishlist.filter(id => id !== productId)
-      : [...wishlist, productId];
-    setWishlist(newWishlist);
-    localStorage.setItem('wishlist', JSON.stringify(newWishlist));
-  };
-
-  useEffect(() => {
-    const savedCart = JSON.parse(localStorage.getItem('cart') || '[]');
-    const savedWishlist = JSON.parse(localStorage.getItem('wishlist') || '[]');
-    setCart(savedCart);
-    setWishlist(savedWishlist);
-  }, []);
 
   const ProductCard = ({ product }) => (
     <motion.div
@@ -462,9 +500,183 @@ const ComprehensiveShop = () => {
                 <option value="rating">Mejor Calificado</option>
               </select>
             </div>
+
+            {/* Cart Button */}
+            <button
+              onClick={() => setShowCart(true)}
+              className="relative bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-medium transition-colors flex items-center gap-2"
+            >
+              <FaShoppingCart />
+              Carrito
+              {cartItemsCount > 0 && (
+                <span className="absolute -top-2 -right-2 bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">
+                  {cartItemsCount}
+                </span>
+              )}
+            </button>
           </div>
         </div>
       </section>
+
+      {/* Shopping Cart Modal */}
+      <AnimatePresence>
+        {showCart && (
+          <>
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50"
+              onClick={() => setShowCart(false)}
+            />
+            
+            <motion.div
+              initial={{ x: '100%' }}
+              animate={{ x: 0 }}
+              exit={{ x: '100%' }}
+              transition={{ type: 'spring', damping: 20, stiffness: 300 }}
+              className="fixed right-0 top-0 h-full w-full max-w-md bg-white shadow-2xl z-50 flex flex-col"
+            >
+              {/* Cart Header */}
+              <div className="flex items-center justify-between p-6 border-b border-gray-200">
+                <div className="flex items-center gap-3">
+                  <FaShoppingCart className="h-6 w-6 text-blue-600" />
+                  <h2 className="text-xl font-bold text-gray-900">
+                    Carrito ({cartItemsCount})
+                  </h2>
+                </div>
+                <button
+                  onClick={() => setShowCart(false)}
+                  className="p-2 hover:bg-gray-100 rounded-full transition-colors"
+                >
+                  <FaTimes className="h-5 w-5 text-gray-500" />
+                </button>
+              </div>
+
+              {/* Cart Items */}
+              <div className="flex-1 overflow-y-auto p-6">
+                {cart.length === 0 ? (
+                  <div className="text-center py-12">
+                    <FaShoppingCart className="h-16 w-16 text-gray-300 mx-auto mb-4" />
+                    <h3 className="text-lg font-medium text-gray-900 mb-2">
+                      Tu carrito está vacío
+                    </h3>
+                    <p className="text-gray-500 mb-6">
+                      Agrega algunos productos para comenzar
+                    </p>
+                    <button
+                      onClick={() => setShowCart(false)}
+                      className="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition-colors"
+                    >
+                      Continuar Comprando
+                    </button>
+                  </div>
+                ) : (
+                  <div className="space-y-4">
+                    {cart.map((item) => (
+                      <motion.div
+                        key={item.id}
+                        layout
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -20 }}
+                        className="bg-gray-50 rounded-lg p-4"
+                      >
+                        <div className="flex gap-4">
+                          <img
+                            src={item.image || 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=80&h=80&fit=crop'}
+                            alt={item.title}
+                            className="w-16 h-16 object-cover rounded-lg"
+                          />
+                          
+                          <div className="flex-1 min-w-0">
+                            <h4 className="font-semibold text-gray-900 truncate">
+                              {item.title}
+                            </h4>
+                            <p className="text-sm text-gray-500 capitalize">
+                              {item.category}
+                            </p>
+                            
+                            <div className="flex items-center justify-between mt-2">
+                              <div className="flex items-center gap-2">
+                                <button
+                                  onClick={() => updateQuantity(item.id, Math.max(1, item.quantity - 1))}
+                                  className="p-1 hover:bg-gray-200 rounded transition-colors"
+                                >
+                                  <FaMinus className="h-3 w-3" />
+                                </button>
+                                <span className="font-medium px-2">
+                                  {item.quantity}
+                                </span>
+                                <button
+                                  onClick={() => updateQuantity(item.id, item.quantity + 1)}
+                                  className="p-1 hover:bg-gray-200 rounded transition-colors"
+                                >
+                                  <FaPlus className="h-3 w-3" />
+                                </button>
+                              </div>
+                              
+                              <div className="flex items-center gap-2">
+                                <span className="font-bold text-gray-900">
+                                  ${(item.price * item.quantity).toFixed(2)}
+                                </span>
+                                <button
+                                  onClick={() => removeFromCart(item.id)}
+                                  className="p-1 hover:bg-red-100 text-red-600 rounded transition-colors"
+                                >
+                                  <FaTimes className="h-3 w-3" />
+                                </button>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </motion.div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {/* Cart Footer */}
+              {cart.length > 0 && (
+                <div className="border-t border-gray-200 p-6 bg-gray-50">
+                  <div className="flex items-center justify-between mb-4">
+                    <span className="text-lg font-semibold text-gray-900">Total:</span>
+                    <span className="text-2xl font-bold text-gray-900">
+                      ${cartTotal.toFixed(2)}
+                    </span>
+                  </div>
+                  
+                  <div className="space-y-3">
+                    <Link
+                      to="/checkout"
+                      className="w-full bg-blue-600 text-white py-3 rounded-lg font-semibold hover:bg-blue-700 transition-colors flex items-center justify-center gap-2"
+                      onClick={() => setShowCart(false)}
+                    >
+                      <FaCreditCard className="h-4 w-4" />
+                      Proceder al Pago
+                    </Link>
+                    
+                    <div className="flex gap-2">
+                      <button
+                        onClick={() => setCart([])}
+                        className="flex-1 bg-gray-200 text-gray-700 py-2 rounded-lg font-medium hover:bg-gray-300 transition-colors"
+                      >
+                        Vaciar Carrito
+                      </button>
+                      <button
+                        onClick={() => setShowCart(false)}
+                        className="flex-1 border border-gray-300 text-gray-700 py-2 rounded-lg font-medium hover:bg-gray-50 transition-colors"
+                      >
+                        Continuar Comprando
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </motion.div>
+          </>
+        )}
+      </AnimatePresence>
 
       {/* Products Grid */}
       <section className="py-12">
